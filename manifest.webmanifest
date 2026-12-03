@@ -1,0 +1,9 @@
+{
+  "name": "Just Me — persoonlijke verkoop",
+  "short_name": "Just Me",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f7",
+  "theme_color": "#17212b",
+  "lang": "nl-BE"
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17212b">
+  <meta name="description" content="Just Me — mijn persoonlijke verkooppagina.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Just Me — persoonlijke verkoop</title>
+  <style>
+    :root{--ink:#17212b;--muted:#66727d;--line:#e6e9ec;--paper:#f5f6f7;--white:#fff;--accent:#b9d8d2;--accent-ink:#183b38}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{background:var(--ink);color:#fff;padding:22px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:27px;font-weight:800;letter-spacing:-1px}.tagline{color:#cbd4dc;font-size:13px;margin-top:1px}
+    main{max-width:1120px;margin:auto;padding:28px 20px 60px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.intro h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.3px;margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+    button,.button{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .primary{background:var(--accent);color:var(--accent-ink)}.dark{background:#263541;color:#fff}.subtle{background:#eef1f3;color:#263541}.danger{background:#fff0ef;color:#a52c25}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.search{flex:1;min-width:190px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;background:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.photo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8ecee}.placeholder{aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(135deg,#e9eeee,#dce5e3);color:#657874;font-size:42px}.card-body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1}.card h2{font-size:18px;line-height:1.25;margin:0}.price{font-size:22px;font-weight:800;letter-spacing:-.5px}.desc{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.status{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#26715f}.sold .photo,.sold .placeholder{filter:grayscale(1);opacity:.7}.sold .status{color:#8a4c46}.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:7px}.card-actions button,.card-actions a{font-size:13px;padding:9px 11px;flex:1}.empty{background:#fff;border:1px dashed #cbd2d7;border-radius:18px;padding:44px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:5px}
+    .notice{margin:22px 0 0;padding:13px 15px;border-radius:12px;background:#fff8e8;color:#70551c;font-size:13px;border:1px solid #f0e2bd}
+    dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 28px));box-shadow:0 24px 80px #0003}dialog::backdrop{background:#10182099}.modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;font-size:21px}.form{padding:20px 22px;display:grid;gap:13px}.form label{font-size:13px;font-weight:700;display:grid;gap:6px}.form input,.form textarea{width:100%;border:1px solid #d9dfe3;border-radius:10px;padding:11px 12px;font:inherit;background:#fff}.form textarea{min-height:100px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:4px}.preview{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+    @media(max-width:600px){header{padding:17px 18px}.intro{align-items:flex-start;flex-direction:column}.intro button{width:100%}main{padding:23px 15px 45px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{border-radius:14px}.card-body{padding:11px;gap:6px}.card h2{font-size:15px}.price{font-size:18px}.desc{font-size:12px}.card-actions{gap:6px}.card-actions button,.card-actions a{font-size:11px;padding:8px 7px}}
+  </style>
+</head>
+<body>
+  <header><div><div class="brand">Just Me</div><div class="tagline">Jouw spullen. Jouw verkoop. Jouw plek.</div></div><div style="font-size:13px;color:#cbd4dc">Persoonlijke verkooppagina</div></header>
+  <main>
+    <section class="intro"><div><h1>Te koop</h1><p>Bekijk mijn spullen en stuur me gerust een bericht.</p></div><button class="primary" id="addBtn">＋ Advertentie toevoegen</button></section>
+    <div class="toolbar"><input class="search" id="search" type="search" placeholder="Zoek in mijn advertenties…" aria-label="Zoek advertenties"><button class="subtle" id="sharePage">Deel Just Me ↗</button></div>
+    <section class="grid" id="products" aria-live="polite"></section>
+    <p class="notice"><strong>Voorlopige testversie:</strong> advertenties worden momenteel alleen in deze browser bewaard. Om Just Me publiek online te zetten en vanaf je gsm én computer te beheren, moeten we daarna nog de online opslag en publicatie instellen.</p>
+  </main>
+  <footer>Just Me · Persoonlijke verkoop</footer>
+
+  <dialog id="productDialog">
+    <div class="modal-head"><h2 id="dialogTitle">Nieuwe advertentie</h2><button class="subtle" id="closeDialog" aria-label="Sluiten">✕</button></div>
+    <form class="form" id="productForm">
+      <input type="hidden" id="productId">
+      <label>Naam van het product<input id="name" required maxlength="90" placeholder="Bijvoorbeeld: elektrische fiets"></label>
+      <label>Vraagprijs (€)<input id="price" required type="number" min="0" step="0.01" placeholder="1250"></label>
+      <label>Omschrijving<textarea id="description" maxlength="1200" placeholder="Beschrijf de staat, kenmerken en eventuele bijzonderheden."></textarea></label>
+      <label>Foto van het product<input id="photo" type="file" accept="image/*"><span class="preview" id="photoHint">Kies een duidelijke foto. JPG, PNG of WebP.</span></label>
+      <div class="form-actions"><button type="button" class="subtle" id="cancelBtn">Annuleren</button><button class="primary" type="submit">Bewaren</button></div>
+    </form>
+  </dialog>
+  <script>
+    const EMAIL='kgoedgebuer@gmail.com';
+    const KEY='just-me-products-v1';
+    let products=load(); let selectedPhoto='';
+    const $=id=>document.getElementById(id);
+    function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(products))}catch{alert('De foto is waarschijnlijk te groot voor de lokale browseropslag. Kies een kleinere foto.')}}
+    function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function euro(n){return new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'}).format(Number(n)||0)}
+    function render(){const q=$('search').value.toLowerCase();const list=products.filter(p=>(p.name+' '+p.description).toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card ${p.sold?'sold':''}">${p.photo?`<img class="photo" src="${p.photo}" alt="${esc(p.name)}">`:'<div class="placeholder" aria-hidden="true">＋</div>'}<div class="card-body"><div class="status">${p.sold?'Verkocht':'Beschikbaar'}</div><h2>${esc(p.name)}</h2><div class="price">${euro(p.price)}</div><div class="desc">${esc(p.description||'Geen extra omschrijving.')}</div><div class="card-actions"><a class="button primary" href="mailto:${EMAIL}?subject=${encodeURIComponent('Interesse in: '+p.name)}&body=${encodeURIComponent('Hallo, ik heb interesse in '+p.name+'. Is dit nog beschikbaar?')}" style="background:var(--accent);color:var(--accent-ink)">✉ Contact</a><button class="subtle" data-edit="${p.id}">Wijzig</button><button class="subtle" data-sold="${p.id}">${p.sold?'Te koop':'Verkocht'}</button><button class="danger" data-delete="${p.id}">Wis</button></div></div></article>`).join(''):'<div class="empty"><strong>Nog geen advertenties</strong>Voeg je eerste product toe met de knop hierboven.</div>'}
+    function resetForm(){ $('productForm').reset();$('productId').value='';selectedPhoto='';$('photoHint').textContent='Kies een duidelijke foto. JPG, PNG of WebP.';$('dialogTitle').textContent='Nieuwe advertentie'}
+    $('addBtn').onclick=()=>{resetForm();$('productDialog').showModal()};$('closeDialog').onclick=$('cancelBtn').onclick=()=>$('productDialog').close();$('search').oninput=render;
+    $('photo').onchange=()=>{const f=$('photo').files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Kies een afbeeldingsbestand.');return}if(f.size>3*1024*1024){alert('Kies een foto kleiner dan 3 MB.');$('photo').value='';return}const r=new FileReader();r.onload=()=>{selectedPhoto=r.result;$('photoHint').textContent='Foto klaar om te bewaren.'};r.readAsDataURL(f)};
+    $('productForm').onsubmit=e=>{e.preventDefault();const id=$('productId').value;const old=products.find(p=>p.id===id);const p={id:id||crypto.randomUUID(),name:$('name').value.trim(),price:$('price').value,description:$('description').value.trim(),photo:selectedPhoto||(old?.photo||''),sold:old?.sold||false};if(old)products=products.map(x=>x.id===id?p:x);else products.unshift(p);save();render();$('productDialog').close()};
+    $('products').onclick=e=>{const edit=e.target.closest('[data-edit]')?.dataset.edit;const sold=e.target.closest('[data-sold]')?.dataset.sold;const del=e.target.closest('[data-delete]')?.dataset.delete;if(edit){const p=products.find(x=>x.id===edit);resetForm();$('productId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('description').value=p.description;selectedPhoto=p.photo;$('photoHint').textContent=p.photo?'Er staat al een foto bij deze advertentie. Kies alleen een nieuwe als je die wilt vervangen.':'Nog geen foto gekozen.';$('dialogTitle').textContent='Advertentie wijzigen';$('productDialog').showModal()}if(sold){products=products.map(p=>p.id===sold?{...p,sold:!p.sold}:p);save();render()}if(del&&confirm('Deze advertentie verwijderen?')){products=products.filter(p=>p.id!==del);save();render()}};
+    $('sharePage').onclick=async()=>{const data={title:'Just Me',text:'Bekijk mijn advertenties op Just Me',url:location.href};if(navigator.share){try{await navigator.share(data)}catch{}}else{try{await navigator.clipboard.writeText(location.href);alert('Link gekopieerd.')}catch{alert('Kopieer het webadres uit je browser.')}}};
+    render();
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
