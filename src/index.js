@@ -123,6 +123,13 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if (!path.startsWith("/api/")) {
+      const assets = globalThis.__ASSETS__;
+      if (assets) {
+        const key = path === "/" ? "/index.html" : path;
+        const a = assets[key];
+        if (a) return new Response(a.body, { headers: { "content-type": a.type, "cache-control": key === "/index.html" ? "no-cache" : "public, max-age=86400", "x-content-type-options": "nosniff" } });
+        return new Response("Not found", { status: 404 });
+      }
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
     }
     const db = env.DB;
@@ -180,6 +187,49 @@ export default {
         return json({ ok: true }, 200, {
           "set-cookie": "jm_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
         });
+      }
+
+      if (path === "/api/contact" && request.method === "POST") {
+        await db.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, product_id TEXT, product_title TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, ip_hash TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)").run();
+        const d = await readBody(request);
+        if (!d) return fail(400, "invalid_input");
+        if (d.website) return json({ ok: true }); // honeypot
+        const name = typeof d.name === "string" ? d.name.trim() : "";
+        const email = typeof d.email === "string" ? d.email.trim() : "";
+        const message = typeof d.message === "string" ? d.message.trim() : "";
+        const productId = typeof d.product_id === "string" ? d.product_id.slice(0,64) : "";
+        if (!name || name.length > 80 || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || message.length > 2000)
+          return fail(400, "invalid_input");
+        const ip = request.headers.get("cf-connecting-ip") || "unknown";
+        const ipHash = await sha256Hex("jm-ip:" + ip);
+        const since = Date.now() - 3600_000;
+        const cnt = await db.prepare("SELECT COUNT(*) AS c FROM messages WHERE ip_hash=? AND created_at>?").bind(ipHash, since).first();
+        if (cnt && cnt.c >= 5) return fail(429, "too_many_messages");
+        let title = "";
+        if (productId) {
+          const p = await db.prepare("SELECT title FROM products WHERE id=?").bind(productId).first();
+          if (!p) return fail(404, "not_found");
+          title = p.title;
+        }
+        await db.prepare("INSERT INTO messages(id,product_id,product_title,name,email,message,is_read,ip_hash,created_at) VALUES(?,?,?,?,?,?,0,?,?)")
+          .bind(crypto.randomUUID(), productId || null, title, name, email, message, ipHash, Date.now()).run();
+        return json({ ok: true });
+      }
+      const msgMatch = /^\/api\/messages\/([A-Za-z0-9-]{1,64})$/.exec(path);
+      if (path === "/api/messages" && request.method === "GET") {
+        if (!(await isAdmin(request, db))) return fail(401, "not_logged_in");
+        await db.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, product_id TEXT, product_title TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, ip_hash TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)").run();
+        const { results } = await db.prepare("SELECT id,product_id,product_title,name,email,message,is_read,created_at FROM messages ORDER BY created_at DESC LIMIT 200").all();
+        return json({ ok: true, messages: results.map(r => ({...r, is_read: !!r.is_read})) });
+      }
+      if (msgMatch && (request.method === "PUT" || request.method === "DELETE")) {
+        if (!(await isAdmin(request, db))) return fail(401, "not_logged_in");
+        if (request.method === "DELETE") {
+          await db.prepare("DELETE FROM messages WHERE id=?").bind(msgMatch[1]).run();
+        } else {
+          await db.prepare("UPDATE messages SET is_read=1 WHERE id=?").bind(msgMatch[1]).run();
+        }
+        return json({ ok: true });
       }
       // Beheer hieronder: alleen met geldige sessie.
       const productMatch = /^\/api\/products\/([A-Za-z0-9-]{1,64})$/.exec(path);

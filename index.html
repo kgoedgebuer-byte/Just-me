@@ -38,7 +38,7 @@
   .panel { background:#fff; border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,60,80,.12); }
   .panel h2 { margin-top:0; }
   label { display:block; font-weight:600; margin:12px 0 4px; }
-  input[type=text], input[type=number], input[type=password], textarea { width:100%; padding:11px; border:1px solid #b0bec5; border-radius:10px; font-size:1rem; font-family:inherit; }
+  input[type=text], input[type=email], input[type=number], input[type=password], textarea { width:100%; padding:11px; border:1px solid #b0bec5; border-radius:10px; font-size:1rem; font-family:inherit; }
   textarea { min-height:90px; }
   .check { display:flex; align-items:center; gap:8px; font-weight:500; }
   .check input { width:20px; height:20px; }
@@ -108,11 +108,26 @@
     </div>
   </section>
 
+  <section id="messagesPanel" class="panel" hidden>
+    <h2>Berichten <span id="unreadBadge"></span></h2>
+    <div id="messagesList"></div>
+  </section>
   <p class="status" id="pageStatus"></p>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>Er staat op dit moment niets te koop. Kom later nog eens kijken!</div>
 </main>
 <dialog id="detail"><div class="inner" id="detailInner"></div></dialog>
+<dialog id="contactDialog"><div class="inner">
+  <h2 id="contactTitle">Contact opnemen</h2>
+  <p>Stuur een bericht. Je krijgt antwoord op je eigen e-mailadres.</p>
+  <label for="cName">Je naam</label><input id="cName" type="text" maxlength="80" autocomplete="name">
+  <label for="cEmail">Je e-mailadres</label><input id="cEmail" type="email" maxlength="120" autocomplete="email">
+  <label for="cMessage">Bericht</label><textarea id="cMessage" maxlength="2000"></textarea>
+  <input id="cWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  <p class="status" id="contactStatus"></p>
+  <div class="actions"><button id="contactSend" class="primary" type="button">Versturen</button>
+  <button id="contactCancel" class="ghost" type="button">Annuleren</button></div>
+</div></dialog>
 <footer>KGB Just Me — persoonlijke verkooppagina</footer>
 
 <script>
@@ -121,12 +136,6 @@ const $ = (id) => document.getElementById(id);
 let products = [], loggedIn = false, setupNeeded = false, editingId = null, formPhotos = [];
 
 const fmtPrice = (p) => "€ " + p.toLocaleString("nl-BE", { minimumFractionDigits: p % 1 ? 2 : 0, maximumFractionDigits: 2 });
-// Contactadres staat bewust niet als tekst op de pagina.
-const contactHref = (title) => {
-  const addr = ["kgoedgebuer", "gmail.com"].join("@");
-  return "mailto:" + addr + "?subject=" + encodeURIComponent("Interesse: " + title) +
-    "&body=" + encodeURIComponent("Hallo,\n\nIk heb interesse in \"" + title + "\" op KGB Just Me. Is dit nog beschikbaar?\n\nGroeten");
-};
 async function api(path, options = {}) {
   const r = await fetch(path, { headers: { "content-type": "application/json" }, ...options });
   const data = await r.json().catch(() => ({}));
@@ -165,7 +174,7 @@ function openDetail(p) {
   inner.appendChild(el("p", "desc", p.description));
   const actions = el("div", "actions");
   if (!p.sold) {
-    const c = el("a", "btn primary", "Contact opnemen"); c.href = contactHref(p.title); actions.appendChild(c);
+    const c = el("button", "btn primary", "Contact opnemen"); c.onclick = () => openContact(p); actions.appendChild(c);
   }
   const s = el("button", "ghost", "Delen / kopiëren"); s.onclick = () => shareProduct(p); actions.appendChild(s);
   const close = el("button", "ghost", "Sluiten"); close.onclick = () => $("detail").close(); actions.appendChild(close);
@@ -194,7 +203,7 @@ function render() {
     const actions = el("div", "actions");
     const view = el("button", "ghost small", "Bekijken"); view.onclick = () => openDetail(p); actions.appendChild(view);
     if (!p.sold) {
-      const c = el("a", "btn primary small", "Contact"); c.href = contactHref(p.title); actions.appendChild(c);
+      const c = el("button", "btn primary small", "Contact"); c.onclick = () => openContact(p); actions.appendChild(c);
     }
     const s = el("button", "ghost small", "Delen"); s.onclick = () => shareProduct(p); actions.appendChild(s);
     if (loggedIn) {
@@ -208,6 +217,65 @@ function render() {
     grid.appendChild(card);
   }
 }
+
+let contactProduct = null;
+function openContact(p) {
+  contactProduct = p;
+  $("contactTitle").textContent = "Contact over: " + p.title;
+  $("cMessage").value = 'Hallo,\n\nIk heb interesse in "' + p.title + '". Is dit nog beschikbaar?\n\nGroeten';
+  $("contactStatus").textContent = "";
+  if ($("detail").open) $("detail").close();
+  $("contactDialog").showModal();
+}
+$("contactCancel").onclick = () => $("contactDialog").close();
+$("contactSend").onclick = async () => {
+  try {
+    await api("/api/contact", { method: "POST", body: JSON.stringify({
+      product_id: contactProduct ? contactProduct.id : "",
+      name: $("cName").value, email: $("cEmail").value,
+      message: $("cMessage").value, website: $("cWebsite").value }) });
+    $("contactDialog").close();
+    $("pageStatus").textContent = "Bericht verstuurd. Je krijgt antwoord op je e-mailadres.";
+    $("pageStatus").className = "status";
+  } catch (err) {
+    $("contactStatus").textContent = err.message === "too_many_messages"
+      ? "Te veel berichten. Probeer het over een uur opnieuw."
+      : "Controleer je naam, e-mailadres en bericht.";
+    $("contactStatus").className = "status error";
+  }
+};
+async function loadMessages() {
+  const panel = $("messagesPanel");
+  if (!loggedIn) { panel.hidden = true; return; }
+  try {
+    const data = await api("/api/messages");
+    panel.hidden = false;
+    const unread = data.messages.filter(m => !m.is_read).length;
+    $("unreadBadge").textContent = unread ? "(" + unread + " nieuw)" : "";
+    const list = $("messagesList"); list.textContent = "";
+    if (!data.messages.length) list.appendChild(el("p", null, "Nog geen berichten."));
+    for (const m of data.messages) {
+      const box = el("div", "panel");
+      box.appendChild(el("h3", null, (m.is_read ? "" : "● ") + m.name + (m.product_title ? " — " + m.product_title : "")));
+      box.appendChild(el("p", null, new Date(m.created_at).toLocaleString("nl-BE") + " · " + m.email));
+      box.appendChild(el("p", "desc", m.message));
+      const actions = el("div", "actions");
+      const reply = el("a", "btn primary small", "Beantwoorden");
+      reply.href = "mailto:" + m.email + "?subject=" + encodeURIComponent("Re: " + (m.product_title || "KGB Just Me"));
+      actions.appendChild(reply);
+      if (!m.is_read) {
+        const read = el("button", "ghost small", "Gelezen");
+        read.onclick = async () => { await api("/api/messages/" + m.id, { method: "PUT", body: "{}" }); loadMessages(); };
+        actions.appendChild(read);
+      }
+      const del = el("button", "danger small", "Verwijderen");
+      del.onclick = async () => { if (confirm("Bericht verwijderen?")) { await api("/api/messages/" + m.id, { method: "DELETE" }); loadMessages(); } };
+      actions.appendChild(del);
+      box.appendChild(actions);
+      list.appendChild(box);
+    }
+  } catch { panel.hidden = true; }
+}
 async function load() {
   try {
     const st = await api("/api/status");
@@ -218,6 +286,7 @@ async function load() {
     const data = await api("/api/products");
     products = data.products;
     render();
+    loadMessages();
   } catch {
     $("pageStatus").textContent = "Laden lukte niet. Probeer het straks opnieuw.";
     $("pageStatus").className = "status error";
