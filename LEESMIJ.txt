@@ -1,11 +1,5 @@
-JUST ME — eerste testversie
-
-Open index.html in een moderne browser om de eerste versie te bekijken.
-Je kunt advertenties toevoegen, wijzigen, verwijderen en als verkocht markeren.
-De contactknop opent een e-mail naar kgoedgebuer@gmail.com.
-
-BELANGRIJK:
-Dit is een lokale prototypeversie. Advertenties worden in de browser van het toestel opgeslagen.
-Ze zijn dus nog niet automatisch zichtbaar op andere toestellen of publiek op internet.
-Voor de echte online versie moeten we hosting en een gedeelde online database instellen.
-De e-mailknop gebruikt mailto: en opent het e-mailprogramma van de bezoeker.
+KGB Just Me - persoonlijke verkooppagina.
+Live op Cloudflare (gratis). Beheer via de knop "Beheer" op de pagina zelf:
+eerste keer met de eenmalige setupcode een wachtwoord kiezen, daarna inloggen.
+Producten toevoegen met foto's, prijs en omschrijving; bezoekers nemen contact
+op via de e-mailknop. Zie README.md voor techniek.

@@ -1,0 +1,18 @@
+{
+  // KGB Just Me: statische PWA + API in dezelfde Worker. Gratis tier.
+  "name": "kgb-justme",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kgb-justme",
+      "database_id": "1a4b79d9-a7d4-46f6-b9c7-fd43197d2075"
+    }
+  ]
+}
