@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Just Me — te koop">
 <meta property="og:description" content="Persoonlijke verkooppagina: tweedehands en nieuwe spullen te koop.">
-<meta property="og:url" content="https://kgb-justme.kgoedgebuer.workers.dev/">
+<meta property="og:url" content="https://kgb-justme.kgoedgebuer.workers.dev/?v=3">
 <meta property="og:image" content="https://kgb-justme.kgoedgebuer.workers.dev/og-image-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -161,8 +161,9 @@ function el(tag, cls, text) {
   return e;
 }
 function shareText(p) {
+  const shareUrl = location.origin + location.pathname + "?v=3";
   return p.title + "\nPrijs: " + fmtPrice(p.price) + (p.negotiable ? " (onderhandelbaar)" : "") +
-    (p.description ? "\n\n" + p.description : "") + "\n\nMeer info: " + location.href;
+    (p.description ? "\n\n" + p.description : "") + "\n\nMeer info: " + shareUrl;
 }
 async function shareProduct(p) {
   const text = shareText(p);

@@ -1,4 +1,4 @@
-const CACHE = "justme-v4";
+const CACHE = "justme-v5";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-v3.svg","./icon-192-v3.png","./icon-512-v3.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
