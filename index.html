@@ -3,8 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KGB Just Me — te koop</title>
-<meta name="description" content="Persoonlijke verkooppagina van KGB: tweedehands en nieuwe spullen te koop.">
+<title>Just Me — te koop</title>
+<meta name="description" content="Persoonlijke verkooppagina: tweedehands en nieuwe spullen te koop.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Just Me — te koop">
+<meta property="og:description" content="Persoonlijke verkooppagina: tweedehands en nieuwe spullen te koop.">
+<meta property="og:url" content="https://kgb-justme.kgoedgebuer.workers.dev/">
+<meta property="og:image" content="https://kgb-justme.kgoedgebuer.workers.dev/og-image.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Just Me — te koop">
+<meta name="twitter:description" content="Persoonlijke verkooppagina: tweedehands en nieuwe spullen te koop.">
+<meta name="twitter:image" content="https://kgb-justme.kgoedgebuer.workers.dev/og-image.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#00838f">
@@ -60,8 +71,8 @@
 <header>
   <img src="icon.svg" alt="">
   <div>
-    <h1>KGB Just Me</h1>
-    <p>Te koop bij KGB — neem contact op als je interesse hebt.</p>
+    <h1>Just Me</h1>
+    <p>Te koop — neem contact op als je interesse hebt.</p>
   </div>
   <div class="spacer"></div>
   <button id="adminBtn" class="ghost small" type="button">Beheer</button>
@@ -128,7 +139,7 @@
   <div class="actions"><button id="contactSend" class="primary" type="button">Versturen</button>
   <button id="contactCancel" class="ghost" type="button">Annuleren</button></div>
 </div></dialog>
-<footer>KGB Just Me — persoonlijke verkooppagina</footer>
+<footer>Just Me — persoonlijke verkooppagina</footer>
 
 <script>
 "use strict";
@@ -261,7 +272,7 @@ async function loadMessages() {
       box.appendChild(el("p", "desc", m.message));
       const actions = el("div", "actions");
       const reply = el("a", "btn primary small", "Beantwoorden");
-      reply.href = "mailto:" + m.email + "?subject=" + encodeURIComponent("Re: " + (m.product_title || "KGB Just Me"));
+      reply.href = "mailto:" + m.email + "?subject=" + encodeURIComponent("Re: " + (m.product_title || "Just Me"));
       actions.appendChild(reply);
       if (!m.is_read) {
         const read = el("button", "ghost small", "Gelezen");

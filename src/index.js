@@ -1,4 +1,4 @@
-// KGB Just Me API (Cloudflare Worker + D1, gratis tier).
+// Just Me API (Cloudflare Worker + D1, gratis tier).
 // Publiek: producten bekijken. Beheer alleen met sessie na login.
 // Eerste keer: beheerderswachtwoord instellen met eenmalige setupcode
 // (alleen de SHA-256-hash + vervaltijd staan in de meta-tabel).
@@ -127,7 +127,7 @@ export default {
       if (assets) {
         const key = path === "/" ? "/index.html" : path;
         const a = assets[key];
-        if (a) return new Response(a.body, { headers: { "content-type": a.type, "cache-control": key === "/index.html" ? "no-cache" : "public, max-age=86400", "x-content-type-options": "nosniff" } });
+        if (a) return new Response(a.b64 ? Uint8Array.from(atob(a.b64), (c) => c.charCodeAt(0)) : a.body, { headers: { "content-type": a.type, "cache-control": key === "/index.html" ? "no-cache" : "public, max-age=86400", "x-content-type-options": "nosniff" } });
         return new Response("Not found", { status: 404 });
       }
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });

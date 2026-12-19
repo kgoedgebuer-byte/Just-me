@@ -4,6 +4,6 @@
   </linearGradient></defs>
   <rect width="512" height="512" rx="96" fill="#e0f7fa"/>
   <path d="M256 48 L416 104 V256 C416 356 348 424 256 464 C164 424 96 356 96 256 V104 Z" fill="url(#g)" stroke="#cfd8dc" stroke-width="18"/>
-  <text x="256" y="238" font-family="Arial, sans-serif" font-size="104" font-weight="bold" fill="#0d2b5c" text-anchor="middle">KGB</text>
-  <text x="256" y="330" font-family="Arial, sans-serif" font-size="62" font-weight="bold" fill="#ffffff" text-anchor="middle">Just Me</text>
+  <text x="256" y="238" font-family="Arial, sans-serif" font-size="92" font-weight="bold" fill="#ffffff" text-anchor="middle">Just</text>
+  <text x="256" y="342" font-family="Arial, sans-serif" font-size="92" font-weight="bold" fill="#ffffff" text-anchor="middle">Me</text>
 </svg>
